@@ -1,0 +1,49 @@
+<div class="space-y-6">
+    <div class="flex justify-between items-center">
+        <h1 class="text-2xl font-bold text-gray-800">Catálogo de Lanches</h1>
+        <a routerLink="new"
+            class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg flex items-center transition-colors">
+            <span class="material-icons-outlined mr-2">add</span>
+            Novo Lanche
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        @for (snack of snacksService.snacks(); track snack.id) {
+        <div
+            class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden group hover:shadow-md transition-shadow">
+            <div class="aspect-w-16 aspect-h-9 bg-gray-100 relative">
+                <!-- Placeholder Image or Real Image -->
+                <img [src]="snack.imageUrl || 'https://placehold.co/400x300?text=No+Image'" [alt]="snack.name"
+                    class="w-full h-48 object-cover">
+
+                <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <a [routerLink]="['edit', snack.id]"
+                        class="p-2 bg-white rounded-full shadow text-gray-600 hover:text-primary-600 cursor-pointer flex items-center justify-center">
+                        <span class="material-icons-outlined text-sm">edit</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="p-4">
+                <div class="flex justify-between items-start mb-2">
+                    <h3 class="font-bold text-gray-800 text-lg">{{ snack.name }}</h3>
+                    <span class="font-semibold text-primary-600">{{ snack.salePrice | currency:'BRL' }}</span>
+                </div>
+                <p class="text-sm text-gray-500 line-clamp-2 h-10">{{ snack.description }}</p>
+
+                <div class="mt-4 pt-4 border-t border-gray-100 flex justify-between items-center text-sm text-gray-500">
+                    <span>{{ snack.recipe.length > 0 ? snack.recipe.length + ' ingredientes' : 'Sem receita' }}</span>
+                </div>
+            </div>
+        </div>
+        } @empty {
+        <div
+            class="col-span-full py-12 text-center text-gray-500 bg-white rounded-xl border border-dashed border-gray-300">
+            <span class="material-icons-outlined text-4xl mb-2 text-gray-400">fastfood</span>
+            <p>Nenhum lanche cadastrado.</p>
+            <p class="text-sm">Clique em "Novo Lanche" para começar.</p>
+        </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,75 @@
+<aside class="h-full bg-white border-r border-gray-200 flex flex-col shadow-sm">
+    <!-- Logo Area -->
+    <div class="h-16 flex items-center justify-center border-b border-gray-100">
+        <span class="text-xl font-bold text-primary-600" *ngIf="!sidebarService.isCollapsed()">NutriLog</span>
+        <span class="text-xl font-bold text-primary-600" *ngIf="sidebarService.isCollapsed()">NL</span>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex-1 overflow-y-auto py-4">
+        <ul class="space-y-1 px-3">
+            <li>
+                <a routerLink="/dashboard" routerLinkActive="bg-primary-50 text-primary-600"
+                    class="flex items-center p-3 rounded-lg text-gray-700 hover:bg-gray-50 hover:text-primary-600 transition-colors group">
+                    <span class="material-icons-outlined">dashboard</span>
+                    <span class="ml-3 font-medium" *ngIf="!sidebarService.isCollapsed()">Dashboard</span>
+                </a>
+            </li>
+            <li>
+                <a routerLink="/inventory" routerLinkActive="bg-primary-50 text-primary-600"
+                    class="flex items-center p-3 rounded-lg text-gray-700 hover:bg-gray-50 hover:text-primary-600 transition-colors group">
+                    <span class="material-icons-outlined">inventory_2</span>
+                    <span class="ml-3 font-medium" *ngIf="!sidebarService.isCollapsed()">Estoque</span>
+                </a>
+            </li>
+            <li>
+                <a routerLink="/snacks" routerLinkActive="bg-primary-50 text-primary-600"
+                    class="flex items-center p-3 rounded-lg text-gray-700 hover:bg-gray-50 hover:text-primary-600 transition-colors group">
+                    <span class="material-icons-outlined">fastfood</span>
+                    <span class="ml-3 font-medium" *ngIf="!sidebarService.isCollapsed()">Lanches</span>
+                </a>
+            </li>
+            <li>
+                <a routerLink="/clients" routerLinkActive="bg-primary-50 text-primary-600"
+                    class="flex items-center p-3 rounded-lg text-gray-700 hover:bg-gray-50 hover:text-primary-600 transition-colors group">
+                    <span class="material-icons-outlined">people</span>
+                    <span class="ml-3 font-medium" *ngIf="!sidebarService.isCollapsed()">Clientes</span>
+                </a>
+            </li>
+            <li>
+                <a routerLink="/finance" routerLinkActive="bg-primary-50 text-primary-600"
+                    class="flex items-center p-3 rounded-lg text-gray-700 hover:bg-gray-50 hover:text-primary-600 transition-colors group">
+                    <span class="material-icons-outlined">attach_money</span>
+                    <span class="ml-3 font-medium" *ngIf="!sidebarService.isCollapsed()">Financeiro</span>
+                </a>
+            </li>
+            <li>
+                <a routerLink="/intelligence" routerLinkActive="bg-primary-50 text-primary-600"
+                    class="flex items-center p-3 rounded-lg text-gray-700 hover:bg-gray-50 hover:text-primary-600 transition-colors group">
+                    <span class="material-icons-outlined">psychology</span>
+                    <span class="ml-3 font-medium" *ngIf="!sidebarService.isCollapsed()">Inteligência</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Footer/User Profile (Optional) -->
+    <div class="p-4 border-t border-gray-100">
+        <div class="flex items-center justify-between w-full">
+            <div class="flex items-center">
+                <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-500">
+                    <span class="material-icons-outlined text-sm">person</span>
+                </div>
+                <div class="ml-3" *ngIf="!sidebarService.isCollapsed()">
+                    <p class="text-sm font-medium text-gray-700">{{ authService.currentUser()?.name || 'Usuário' }}</p>
+                    <p class="text-xs text-gray-500">Admin</p>
+                </div>
+            </div>
+            <button (click)="logout()" *ngIf="!sidebarService.isCollapsed()"
+                class="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                title="Sair do Sistema">
+                <span class="material-icons-outlined">logout</span>
+            </button>
+        </div>
+    </div>
+</aside>

@@ -1,0 +1,72 @@
+<div class="space-y-6">
+    <div class="flex justify-between items-center">
+        <h1 class="text-2xl font-bold text-gray-800">Financeiro</h1>
+        <a routerLink="pos"
+            class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg flex items-center transition-colors">
+            <span class="material-icons-outlined mr-2">point_of_sale</span>
+            Nova Venda (PDV)
+        </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+            <p class="text-sm font-medium text-gray-500">Receita Hoje</p>
+            <p class="text-2xl font-bold text-green-600">{{ financeService.dailyRevenue() | currency:'BRL' }}</p>
+        </div>
+
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+            <p class="text-sm font-medium text-gray-500">Receita Total</p>
+            <p class="text-2xl font-bold text-gray-800">{{ financeService.totalRevenue() | currency:'BRL' }}</p>
+        </div>
+
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+            <p class="text-sm font-medium text-gray-500">Vendas Hoje</p>
+            <p class="text-2xl font-bold text-gray-800">{{ financeService.sales().length }}</p>
+        </div>
+    </div>
+
+    <!-- Recent Sales -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="px-6 py-4 border-b border-gray-100">
+            <h3 class="font-semibold text-gray-700">Vendas Recentes</h3>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm text-gray-600">
+                <thead class="bg-gray-50 text-gray-700 uppercase font-semibold text-xs border-b border-gray-100">
+                    <tr>
+                        <th class="px-6 py-4">Data/Hora</th>
+                        <th class="px-6 py-4">Cliente</th>
+                        <th class="px-6 py-4">Itens</th>
+                        <th class="px-6 py-4">Método</th>
+                        <th class="px-6 py-4 text-right">Total</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    @for (sale of financeService.sales(); track sale.id) {
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4">{{ sale.date | date:'dd/MM/yyyy HH:mm' }}</td>
+                        <td class="px-6 py-4">{{ sale.clientName || 'Cliente Balcão' }}</td>
+                        <td class="px-6 py-4">{{ sale.items.length }} itens</td>
+                        <td class="px-6 py-4">
+                            <span class="px-2 py-1 rounded text-xs bg-gray-100 border border-gray-200">
+                                {{ sale.paymentMethod | uppercase }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-right font-medium text-green-600">
+                            {{ sale.totalAmount | currency:'BRL' }}
+                        </td>
+                    </tr>
+                    } @empty {
+                    <tr>
+                        <td colspan="5" class="px-6 py-8 text-center text-gray-500">
+                            Nenhuma venda registrada.
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,108 @@
+<div class="max-w-4xl mx-auto pb-10">
+    <div class="mb-6 flex items-center">
+        <a routerLink="/snacks" class="mr-4 p-2 rounded-full hover:bg-gray-100 text-gray-500 transition-colors">
+            <span class="material-icons-outlined">arrow_back</span>
+        </a>
+        <h1 class="text-2xl font-bold text-gray-800">Novo Lanche</h1>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+            <!-- Basic Info Column -->
+            <div class="lg:col-span-1 space-y-6">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <h2 class="text-lg font-semibold text-gray-700 mb-4">Informações Básicas</h2>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Nome do Lanche</label>
+                            <input type="text" formControlName="name" placeholder="Ex: X-Salada"
+                                class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Preço de Venda (R$)</label>
+                            <input type="number" formControlName="salePrice" min="0" step="0.01"
+                                class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Descrição</label>
+                            <textarea formControlName="description" rows="3"
+                                class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none resize-none"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">URL da Imagem</label>
+                            <input type="text" formControlName="imageUrl" placeholder="https://..."
+                                class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recipe Column -->
+            <div class="lg:col-span-2 space-y-6">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-semibold text-gray-700">Ficha Técnica (Receita)</h2>
+                        <button type="button" (click)="addIngredient()"
+                            class="text-sm text-primary-600 font-medium hover:text-primary-700 flex items-center">
+                            <span class="material-icons-outlined text-base mr-1">add_circle</span>
+                            Adicionar Ingrediente
+                        </button>
+                    </div>
+
+                    <div formArrayName="recipe" class="space-y-3">
+                        @for (item of recipe.controls; track $index) {
+                        <div [formGroupName]="$index" class="flex items-start gap-4 p-4 bg-gray-50 rounded-lg group">
+                            <!-- Ingredient Select -->
+                            <div class="flex-1">
+                                <label class="block text-xs font-medium text-gray-500 mb-1">Ingrediente</label>
+                                <select formControlName="ingredientId"
+                                    class="w-full px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:border-primary-500 bg-white text-sm">
+                                    <option value="" disabled>Selecione...</option>
+                                    @for (ing of inventoryService.ingredients(); track ing.id) {
+                                    <option [value]="ing.id">{{ ing.name }} ({{ ing.unit }})</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <!-- Quantity -->
+                            <div class="w-24">
+                                <label class="block text-xs font-medium text-gray-500 mb-1">Qtd.</label>
+                                <input type="number" formControlName="quantity" min="0" step="0.001"
+                                    class="w-full px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:border-primary-500 text-sm">
+                            </div>
+
+                            <!-- Remove Button -->
+                            <div class="pt-6">
+                                <button type="button" (click)="removeIngredient($index)"
+                                    class="text-gray-400 hover:text-red-500 transition-colors" title="Remover">
+                                    <span class="material-icons-outlined">delete</span>
+                                </button>
+                            </div>
+                        </div>
+                        } @empty {
+                        <div class="text-center py-8 bg-gray-50 rounded-lg border border-dashed border-gray-300">
+                            <p class="text-gray-500 text-sm">Nenhum ingrediente adicionado.</p>
+                        </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-4">
+                    <a routerLink="/snacks"
+                        class="px-6 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors font-medium">
+                        Cancelar
+                    </a>
+                    <button type="submit" [disabled]="form.invalid"
+                        class="px-6 py-2 rounded-lg bg-primary-600 text-white hover:bg-primary-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed">
+                        Salvar Lanche
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>

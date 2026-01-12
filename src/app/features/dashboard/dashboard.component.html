@@ -1,0 +1,118 @@
+<div class="space-y-6">
+    <!-- Header -->
+    <div>
+        <h1 class="text-2xl font-bold text-gray-800">Visão Geral</h1>
+        <p class="text-gray-500">Bem-vindo ao NutriLog. Aqui está o resumo do seu negócio.</p>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Revenue -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-500">Receita Total</p>
+                <p class="text-2xl font-bold text-primary-600">{{ monthlyRevenue() | currency:'BRL' }}</p>
+            </div>
+            <div class="p-3 bg-primary-50 rounded-lg text-primary-600">
+                <span class="material-icons-outlined">payments</span>
+            </div>
+        </div>
+
+        <!-- Sales -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-500">Vendas Realizadas</p>
+                <p class="text-2xl font-bold text-gray-800">{{ totalSalesCount() }}</p>
+            </div>
+            <div class="p-3 bg-green-50 rounded-lg text-green-600">
+                <span class="material-icons-outlined">shopping_cart</span>
+            </div>
+        </div>
+
+        <!-- Clients -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-500">Clientes Ativos</p>
+                <p class="text-2xl font-bold text-gray-800">{{ totalClients() }}</p>
+            </div>
+            <div class="p-3 bg-purple-50 rounded-lg text-purple-600">
+                <span class="material-icons-outlined">people</span>
+            </div>
+        </div>
+
+        <!-- Alerts -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-500">Alertas de Estoque</p>
+                <p class="text-2xl font-bold text-red-600">{{ lowStockCount() }}</p>
+            </div>
+            <div class="p-3 bg-red-50 rounded-lg text-red-600">
+                <span class="material-icons-outlined">warning</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Revenue Chart (2/3 width) -->
+        <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+            <h3 class="font-bold text-gray-800 mb-4">Tendência de Receita (7 Dias)</h3>
+            <div class="h-64">
+                <canvas baseChart [data]="lineChartData()" [options]="lineChartOptions" [type]="lineChartType">
+                </canvas>
+            </div>
+        </div>
+
+        <!-- Products Chart (1/3 width) -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+            <h3 class="font-bold text-gray-800 mb-4">Top Produtos</h3>
+            <div class="h-64 flex items-center justify-center">
+                <canvas baseChart [data]="doughnutChartData()" [type]="doughnutChartType"
+                    [options]="{ maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }">
+                </canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Sales List -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+            <h3 class="font-bold text-gray-800">Vendas Recentes</h3>
+            <a routerLink="/finance" class="text-sm text-primary-600 hover:text-primary-700 font-medium">Ver Todas</a>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm text-gray-600">
+                <thead class="bg-gray-50 text-gray-700 uppercase font-semibold text-xs border-b border-gray-100">
+                    <tr>
+                        <th class="px-6 py-4">Data</th>
+                        <th class="px-6 py-4">Cliente</th>
+                        <th class="px-6 py-4">Pagamento</th>
+                        <th class="px-6 py-4 text-right">Total</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    @for (sale of recentSales(); track sale.id) {
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4">{{ sale.date | date:'short' }}</td>
+                        <td class="px-6 py-4 font-medium text-gray-800">{{ sale.clientName || 'Cliente Balcão' }}</td>
+                        <td class="px-6 py-4">
+                            <span class="px-2 py-1 rounded text-xs font-medium bg-gray-100 text-gray-600">
+                                {{ sale.paymentMethod | uppercase }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-right font-semibold text-primary-600">
+                            {{ sale.totalAmount | currency:'BRL' }}
+                        </td>
+                    </tr>
+                    } @empty {
+                    <tr>
+                        <td colspan="4" class="px-6 py-8 text-center text-gray-500">
+                            Nenhuma venda registrada recentemente.
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

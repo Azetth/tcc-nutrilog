@@ -1,0 +1,121 @@
+<div class="h-[calc(100vh-6rem)] flex flex-col lg:flex-row gap-6">
+
+    <!-- Left: Product Selection -->
+    <div class="flex-1 flex flex-col bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <!-- Search Header -->
+        <div class="p-4 border-b border-gray-100 flex items-center gap-4">
+            <div class="relative flex-1">
+                <span class="material-icons-outlined absolute left-3 top-2.5 text-gray-400">search</span>
+                <input type="text" [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)"
+                    placeholder="Buscar lanche..."
+                    class="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500">
+            </div>
+        </div>
+
+        <!-- Product Grid -->
+        <div class="flex-1 overflow-y-auto p-4 bg-gray-50">
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                @for (snack of filteredSnacks(); track snack.id) {
+                <button (click)="addToCart(snack)"
+                    class="bg-white p-3 rounded-lg shadow-sm border border-gray-200 hover:border-primary-500 hover:shadow-md transition-all text-left flex flex-col h-full">
+                    <div class="flex-1 mb-2">
+                        <div class="h-24 bg-gray-100 rounded-md mb-2 overflow-hidden">
+                            <img [src]="snack.imageUrl || 'https://placehold.co/150?text=Snack'"
+                                class="w-full h-full object-cover">
+                        </div>
+                        <h4 class="font-semibold text-gray-800 text-sm line-clamp-2">{{ snack.name }}</h4>
+                    </div>
+                    <p class="font-bold text-primary-600">{{ snack.salePrice | currency:'BRL' }}</p>
+                </button>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Cart & Checkout -->
+    <div class="w-full lg:w-96 flex flex-col bg-white rounded-xl shadow-sm border border-gray-100">
+        <div class="p-4 border-b border-gray-100">
+            <h2 class="font-bold text-lg text-gray-800">Pedido Atual</h2>
+        </div>
+
+        <!-- Client Selection -->
+        <div class="p-4 border-b border-gray-100">
+            <label class="block text-xs font-medium text-gray-500 mb-1">Cliente (Opcional)</label>
+            <select [ngModel]="selectedClientId()" (ngModelChange)="selectedClientId.set($event)"
+                class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500">
+                <option value="">Cliente Balcão</option>
+                @for (client of clientsService.clients(); track client.id) {
+                <option [value]="client.id">{{ client.name }}</option>
+                }
+            </select>
+        </div>
+
+        <!-- Cart Items -->
+        <div class="flex-1 overflow-y-auto p-4 space-y-3">
+            @for (item of cart(); track item.snackId) {
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-8 h-8 rounded bg-gray-100 flex items-center justify-center text-gray-500 font-bold text-xs">
+                    {{ item.quantity }}x
+                </div>
+                <div class="flex-1">
+                    <p class="text-sm font-medium text-gray-800">{{ item.snackName }}</p>
+                    <p class="text-xs text-gray-500">{{ item.unitPrice | currency:'BRL' }}</p>
+                </div>
+                <p class="font-semibold text-sm text-gray-800">{{ item.total | currency:'BRL' }}</p>
+
+                <div class="flex flex-col gap-1">
+                    <button (click)="updateQuantity(item.snackId, 1)"
+                        class="w-6 h-6 rounded bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-xs">+</button>
+                    <button (click)="updateQuantity(item.snackId, -1)"
+                        class="w-6 h-6 rounded bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-xs">-</button>
+                </div>
+
+                <button (click)="removeFromCart(item.snackId)" class="text-gray-400 hover:text-red-500">
+                    <span class="material-icons-outlined text-sm">close</span>
+                </button>
+            </div>
+            } @empty {
+            <div class="h-full flex flex-col items-center justify-center text-gray-400">
+                <span class="material-icons-outlined text-4xl mb-2">shopping_bag</span>
+                <p class="text-sm">Carrinho vazio</p>
+            </div>
+            }
+        </div>
+
+        <!-- Payment & Total -->
+        <div class="p-4 bg-gray-50 border-t border-gray-100">
+            <div class="mb-4">
+                <label class="block text-xs font-medium text-gray-500 mb-1">Pagamento</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button (click)="paymentMethod.set('cash')" [class.bg-primary-100]="paymentMethod() === 'cash'"
+                        [class.text-primary-700]="paymentMethod() === 'cash'"
+                        [class.border-primary-200]="paymentMethod() === 'cash'"
+                        class="px-2 py-1.5 rounded border border-gray-200 text-xs font-medium bg-white hover:bg-gray-100">Dinheiro</button>
+                    <button (click)="paymentMethod.set('pix')" [class.bg-primary-100]="paymentMethod() === 'pix'"
+                        [class.text-primary-700]="paymentMethod() === 'pix'"
+                        [class.border-primary-200]="paymentMethod() === 'pix'"
+                        class="px-2 py-1.5 rounded border border-gray-200 text-xs font-medium bg-white hover:bg-gray-100">Pix</button>
+                    <button (click)="paymentMethod.set('credit')" [class.bg-primary-100]="paymentMethod() === 'credit'"
+                        [class.text-primary-700]="paymentMethod() === 'credit'"
+                        [class.border-primary-200]="paymentMethod() === 'credit'"
+                        class="px-2 py-1.5 rounded border border-gray-200 text-xs font-medium bg-white hover:bg-gray-100">Crédito</button>
+                    <button (click)="paymentMethod.set('debit')" [class.bg-primary-100]="paymentMethod() === 'debit'"
+                        [class.text-primary-700]="paymentMethod() === 'debit'"
+                        [class.border-primary-200]="paymentMethod() === 'debit'"
+                        class="px-2 py-1.5 rounded border border-gray-200 text-xs font-medium bg-white hover:bg-gray-100">Débito</button>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center mb-4">
+                <span class="text-lg font-bold text-gray-700">Total</span>
+                <span class="text-2xl font-bold text-gray-900">{{ cartTotal() | currency:'BRL' }}</span>
+            </div>
+
+            <button (click)="finishSale()" [disabled]="cart().length === 0"
+                class="w-full py-3 rounded-xl bg-green-600 text-white font-bold text-lg hover:bg-green-700 transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed">
+                Finalizar Venda
+            </button>
+        </div>
+    </div>
+</div>
